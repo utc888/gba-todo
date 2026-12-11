@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>湾区文化日历</title>
+<meta name="claude:search" content="A daily-updated cultural listings page for Hong Kong, Shenzhen and the Greater Bay Area: exhibitions, concerts, comedy and top sports events. Opens with the day's key picks in text, then a two-month calendar with colour-coded event chips, a timeline of exhibition runs, an artist watch panel and a filterable full list with sources. Resembles a city listings magazine or museum wall calendar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday listings, calm and dense, like a good city culture guide
+   IDEA a printed museum/theatre wall calendar with a ticket-red seal
+   PICTURE a two-month calendar with colour chips per event, travel days hatched
+   COLOUR white ground, ink, vermilion seal; indigo exhibitions, cyan sport, plum comedy
+   TYPE Noto Serif SC 900 display + Noto Sans SC text
+   LAYOUT top text picks, calendar full width, then timeline, watch panels, list; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#14161c);--ink:light-dark(#16181d,#eceae4);--mute:light-dark(#5d6270,#a3a7b2);--line:light-dark(#e3e1dc,#2c2f38);--panel:light-dark(#f6f4ef,#1c1f27);--seal:#d4361b;--ex:light-dark(#2b4c9b,#7f9ce8);--mu:light-dark(#d4361b,#ff7a5c);--sp:light-dark(#0a6b8a,#4fc3e0);--co:light-dark(#8e2c74,#e07fc4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+h1,h2{font-family:"Noto Serif SC","Songti SC",serif;letter-spacing:-.02em;line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:clamp(22px,3vw,28px);margin-bottom:14px}
+a{color:inherit}
+.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.scroll{overflow-x:auto}
+.dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{border-bottom:3px solid var(--ink)}
+.mast{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
+.mast h1{font-size:clamp(32px,5vw,50px);font-weight:900}
+.seal{display:inline-grid;place-items:center;width:1.25em;height:1.25em;background:var(--seal);color:#fff;border-radius:4px;font-size:.8em;margin-right:.25em;vertical-align:.08em}
+.stamp{color:var(--mute);font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-top:10px}
+.picks{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;margin-top:22px}
+.picks ol{margin:0;padding-left:1.3em}
+.picks li{margin-bottom:10px}
+.picks li b{font-weight:700}
+.wk{background:var(--panel);border-radius:8px;padding:14px 16px}
+.wk h3{margin:0 0 8px;font-size:16px}
+.wk ul{margin:0;padding:0;list-style:none;font-size:15px}
+.wk li{padding:5px 0;border-top:1px solid var(--line);display:flex;gap:10px}
+.wk li:first-child{border-top:0}
+.wk time{white-space:nowrap;color:var(--mute);font-variant-numeric:tabular-nums;min-width:4.2em}
+@media(max-width:760px){.picks{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band top">
+ <div class="wrap">
+  <div class="mast">
+   <h1><span class="seal">湾</span>湾区文化日历</h1>
+   <div class="stamp" id="stamp"></div>
+  </div>
+  <div class="legend">
+   <span><i class="dot" style="background:var(--ex)"></i>展览</span>
+   <span><i class="dot" style="background:var(--mu)"></i>演出/音乐</span>
+   <span><i class="dot" style="background:var(--co)"></i>喜剧/关注艺人</span>
+   <span><i class="dot" style="background:var(--sp)"></i>赛事</span>
+   <span>★ 必去 · ☆ 值得 · 无标记为只列出</span>
+  </div>
+  <div class="picks">
+   <div>
+    <h2>今日要点</h2>
+    <ol id="picks"></ol>
+   </div>
+   <aside class="wk">
+    <h3 id="wkTitle">未来 7 天</h3>
+    <ul id="week"></ul>
+   </aside>
+  </div>
+ </div>
+</header>
+
+<style>
+.calhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.tabs{display:flex;gap:6px}
+.tabs button,.chipf{font:inherit;font-size:15px;min-height:40px;padding:6px 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;cursor:pointer}
+.tabs button[aria-pressed=true],.chipf[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs button:focus-visible,.chipf:focus-visible{outline:2px solid var(--seal);outline-offset:2px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.cal .dow{font-size:13px;color:var(--mute);padding:6px 8px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.day{min-height:112px;padding:6px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);position:relative}
+.day.off{background:var(--panel);opacity:.55}
+.day.trip{background:repeating-linear-gradient(135deg,transparent 0 7px,color-mix(in srgb,var(--seal) 10%,transparent) 7px 9px)}
+.day .n{font-size:14px;font-variant-numeric:tabular-nums;font-weight:500}
+.day.today .n{background:var(--seal);color:#fff;border-radius:4px;padding:0 6px}
+.tag{font-size:12px;color:var(--seal);margin-left:4px}
+.ev{display:block;margin-top:3px;font-size:12.5px;line-height:1.3;padding:2px 5px;border-radius:3px;color:#fff;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev.p3{background:transparent!important;color:var(--ink);border-left:3px solid currentColor;padding-left:4px}
+@media(max-width:600px){.day{min-height:64px;padding:3px}.ev{font-size:0;height:6px;padding:0;margin-top:2px}.ev.p3{border-left-width:0;height:3px;background:var(--mute)!important}.day .n{font-size:12px}.cal .dow{padding:4px;font-size:12px}}
+.note{font-size:13px;color:var(--mute);margin-top:8px}
+</style>
+<section class="band">
+ <div class="wrap">
+  <div class="calhead">
+   <h2 style="margin:0" id="calTitle">日历</h2>
+   <div class="tabs" id="tabs"></div>
+  </div>
+  <div class="scroll"><div class="cal" id="cal"></div></div>
+  <p class="note">长期展览不放进日历格，只在下面的展期时间轴里显示。手机上色块缩成色条，点一下就能跳到清单里那一条。</p>
+ </div>
+</section>
+
+<style>
+.tl{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:0 14px;align-items:center}
+.tl .lb{font-size:14px;padding:7px 0;border-top:1px solid var(--line)}
+.tl .lb small{display:block;color:var(--mute);font-size:13px}
+.tl .tr{position:relative;height:100%;min-height:44px;border-top:1px solid var(--line)}
+.bar{position:absolute;top:14px;height:16px;border-radius:3px;background:var(--ex)}
+.bar.open{background:linear-gradient(90deg,var(--ex) 60%,transparent)}
+.bar span{position:absolute;right:-4px;top:-1px;transform:translateX(100%);font-size:12px;white-space:nowrap;color:var(--mute)}
+.axis{position:relative;height:22px;font-size:12px;color:var(--mute)}
+.axis i{position:absolute;font-style:normal;transform:translateX(-50%)}
+.now{position:absolute;top:0;bottom:0;width:2px;background:var(--seal)}
+@media(max-width:600px){.tl{grid-template-columns:minmax(0,1fr)}.tl .tr{border-top:0;min-height:30px}.bar{top:4px}.axis-pad{display:none}}
+</style>
+<section class="band" style="background:var(--panel)">
+ <div class="wrap">
+  <h2>展期时间轴：先看快闭展的</h2>
+  <div class="tl" id="tl"></div>
+  <p class="note">渐隐的条 = 闭展日期还没查到。红线 = 今天。</p>
+ </div>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:10px}
+.card{border:1px solid var(--line);border-radius:8px;padding:12px 14px;border-top:4px solid var(--co)}
+.card h3{margin:0 0 4px;font-size:17px}
+.card .st{font-size:13px;font-weight:700;color:var(--co)}
+.card p{margin:6px 0 0;font-size:14px}
+.sport li{padding:8px 0;border-top:1px solid var(--line);list-style:none;font-size:15px}
+.sport ul{margin:0;padding:0}
+.sport time{display:inline-block;min-width:7.5em;white-space:nowrap;color:var(--mute);font-variant-numeric:tabular-nums}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band">
+ <div class="wrap two">
+  <div>
+   <h2>关注艺人</h2>
+   <div class="cards" id="artists"></div>
+  </div>
+  <div class="sport">
+   <h2>网球 · 斯诺克 · 顶级赛事</h2>
+   <ul id="sports"></ul>
+  </div>
+ </div>
+</section>
+
+<style>
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:500;border-bottom:2px solid var(--ink);padding:6px 8px}
+td{border-bottom:1px solid var(--line);padding:9px 8px;vertical-align:top}
+td.d{white-space:nowrap;font-variant-numeric:tabular-nums}
+td .why{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+tr:target{background:color-mix(in srgb,var(--seal) 10%,transparent)}
+.pr{color:var(--seal);font-weight:700}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:4.5em}.stack td::before{content:attr(data-l);float:inline-start;width:4em;margin-inline-start:-4.5em;color:var(--mute);font-size:13px}.stack td.d{white-space:normal}}
+</style>
+<section class="band" style="background:var(--panel)">
+ <div class="wrap">
+  <h2>完整清单</h2>
+  <div class="filters" id="fcat"></div>
+  <div class="filters" id="fcity"></div>
+  <table class="stack"><thead><tr><th>日期</th><th>活动</th><th>地点</th><th>票价</th><th>来源</th></tr></thead><tbody id="rows"></tbody></table>
+  <p class="note" id="count"></p>
+ </div>
+</section>
+
+<style>
+footer{font-size:14px;color:var(--mute)}
+footer ul{margin:6px 0 0;padding-left:1.2em}
+</style>
+<footer class="band">
+ <div class="wrap">
+  <b style="color:var(--ink)">未核实</b>
+  <ul id="unv"></ul>
+  <p>每天凌晨 1 点（新加坡时间）更新，覆盖香港、深圳、大湾区；特别值得去的外地活动也会收录。日期和票价以官方售票页面为准。</p>
+ </div>
+</footer>
+
+<script id="data" type="application/json">
+{
+"updated":"2026-12-11",
+"trip":[],
+"picks":[
+ "<b>常沙娜敦煌展本周日（12/13）闭展</b>，在深圳美术馆，近 300 件敦煌临摹、图案研究和设计应用，包括 1952 年在林徽因指导下设计的国礼。",
+ "<b>周日 HKIR 沙田国际赛事</b>：香港冠军马嘉应高升领衔，Aidan O'Brien 派 Benvenuto Cellini 出战香港瓶。",
+ "<b>网球：香港网球公开赛 1/4 到 1/10</b>（ATP 250，维园）；Bublik、Musetti、Ruud、Berrettini、黄泽林确认参赛。",
+ "<b>斯诺克：世界大奖赛 2027 年 2 月回到启德</b>（暂定 2/16 到 2/21），等开票时间公布就提醒你。",
+ "关注艺人：付航《快乐管理猿》今晚在福州加演（拼盘场）；李诞、陈婧霏、陈昊宇近期都没有公布湾区场次。"
+],
+"events":[
+ {"id":"csn","c":"ex","p":1,"t":"花开敦煌：常沙娜艺术研究与应用展","s":"常沙娜敦煌展","city":"深圳","v":"深圳美术馆","a":"2026-09-10","b":"2026-12-13","pr":"","w":"敦煌纹样和设计史的交汇点","u":"https://www.sz.gov.cn/szzt2010/szwtt/wthd/content/post_12976998.html","long":1},
+ {"id":"zbc","c":"ex","p":1,"t":"清宫制造与当代设计（造办处）","s":"造办处展","city":"香港","v":"香港故宫 展厅5","a":"2026-09-30","b":"","pr":"全馆票 HK$250","w":"157 件藏品，14 件一级文物","u":"https://m.mp.oeeee.com/a/BAAFRD0000202609301675816.html","long":1},
+ {"id":"qgsi","c":"ex","p":1,"t":"清宫四时：宫廷生活与文化","s":"清宫四时","city":"香港","v":"香港故宫 展厅2","a":"2026-11-04","b":"","pr":"","w":"187 件文物，每 3 个月换一批展品","u":"https://www.news.cn/gangao/20261103/4ccb9e55e2d049babdef874cd8ed5bd9/c.html","long":1},
+ {"id":"zjc","c":"ex","p":2,"t":"紫禁城看世界：中外文化交流与互鉴","s":"紫禁城看世界","city":"香港","v":"香港故宫 展厅1","a":"2026-06-02","b":"","pr":"","w":"130 多件，18 件一级文物，部分借自多哈伊斯兰艺术博物馆","u":"https://www.news.cn/gangao/20260602/2285758c7bc84657bc1ad7c2ca97f8b9/c.html","long":1},
+ {"id":"mm","c":"ex","p":2,"t":"Myths and Monsters: The Art of Fantasy in Asia","s":"Myths & Monsters","city":"香港","v":"M+ 西展厅","a":"2026-10-17","b":"2027-04-04","pr":"","w":"从浮世绘、皮影、藏传卷轴讲到动漫","u":"https://www.mplus.org.hk/en/exhibitions/","long":1},
+ {"id":"hdm","c":"ex","p":2,"t":"Herzog & de Meuron: In Focus","s":"H&dM","city":"香港","v":"M+ 焦点展厅","a":"2026-09-12","b":"2027-01-10","pr":"","w":"在中国已建和未建项目的模型与材料；闭展日期各来源不一致","u":"https://www.dezeen.com/?p=2350962","long":1},
+ {"id":"dah","c":"ex","p":3,"t":"Design Ah! 日常设计","s":"Design Ah!","city":"香港","v":"M+ 大堂展厅","a":"2026-06-27","b":"2027-01-10","pr":"","w":"偏亲子","u":"https://www.mplus.org.hk/en/exhibitions/","long":1},
+ {"id":"ltm","c":"ex","p":2,"t":"林天苗与王功新：Here and There","s":"林天苗王功新","city":"香港","v":"M+ Pao-Watari 展厅","a":"2026-12-04","b":"2027-05-09","pr":"","w":"新开幕","u":"https://www.mplus.org.hk/en/exhibitions/takahashi-ryutaro-and-mplus-collections","long":1},
+ {"id":"kim","c":"ex","p":2,"t":"Kim Lim: Source","s":"Kim Lim","city":"香港","v":"Axel Vervoordt，黄竹坑","a":"2026-09-17","b":"2027-01-30","pr":"免费","w":"画廊展，风格克制","u":"https://ocula.com/cities/hong-kong/hong-kong-art-galleries/map/","long":1},
+ {"id":"asz","c":"ex","p":2,"t":"第十三届艺术深圳","s":"艺术深圳","city":"深圳","v":"福田会展中心","a":"2026-12-10","b":"2026-12-13","pr":"","w":"","u":"https://www.shifair.com/informationDetails/320838.html"},
+ {"id":"skt","c":"ex","p":3,"t":"香港亚洲速写节","s":"速写节","city":"香港","v":"饶宗颐文化馆","a":"2026-12-11","b":"2026-12-13","pr":"","w":"在历史建筑里","u":"https://etnet.com.hk/www/eng/attraction/6246/"},
+ {"id":"tea","c":"ex","p":3,"t":"秋季茶博会 + 东方禅意生活展","s":"茶博会","city":"深圳","v":"福田会展中心","a":"2026-12-17","b":"2026-12-21","pr":"","w":"器物和茶具","u":"https://www.shifair.com/informationDetails/320838.html"},
+ {"id":"lis","c":"mu","p":2,"t":"Jan Lisiecki 钢琴独奏会","s":"Lisiecki 独奏","city":"深圳","v":"深圳音乐厅","a":"2026-12-12","b":"","pr":"","w":"他在深圳的第一场","u":"https://www.sz.gov.cn/szzt2010/szwtt/wthd/content/post_12741529.html"},
+ {"id":"nut","c":"mu","p":2,"t":"港乐《胡桃夹子》，指挥 Maxim Emelyanychev","s":"港乐胡桃夹子","city":"香港","v":"香港文化中心音乐厅","a":"2026-12-18","b":"2026-12-19","pr":"HK$260 到 680","w":"","u":"https://www.hkphil.org/concert/swire-maestro-series-maxim-emelyanychev-conducts-the-nutcracker"},
+ {"id":"hkb","c":"mu","p":3,"t":"港芭《胡桃夹子》","s":"港芭胡桃夹子","city":"香港","v":"香港文化中心大剧院","a":"2026-12-11","b":"","pr":"","w":"12/11 开演，最后一场日期还没查到","u":"https://thebeat.asia/hong-kong/the-list/whats-on/the-nutcracker-operation-santa-paws-wtt-finals-2026-more"},
+ {"id":"xmas","c":"mu","p":3,"t":"港乐圣诞音乐会 Festive Cadenza","s":"港乐圣诞","city":"香港","v":"香港文化中心音乐厅","a":"2026-12-22","b":"2026-12-23","pr":"HK$260 到 680","w":"","u":"https://www.hkphil.org/concert/festive-cadenza-once-in-a-christmas-dream-with-joyce-cheung"},
+ {"id":"zhj","c":"mu","p":3,"t":"周华健演唱会","s":"周华健","city":"深圳","v":"大运中心体育馆","a":"2026-12-11","b":"2026-12-12","pr":"","w":"","u":"https://sz.bendibao.com/news/2023320/917018.htm"},
+ {"id":"ycl","c":"mu","p":3,"t":"杨丞琳《房间里的大象》","s":"杨丞琳","city":"深圳","v":"深圳市体育中心体育馆","a":"2026-12-12","b":"","pr":"¥380 到 1380","w":"","u":"https://global.hk01.com/sns/article/60368293"},
+ {"id":"gfc","c":"mu","p":3,"t":"郭富城启德跨年演唱会","s":"郭富城跨年","city":"香港","v":"启德主场馆","a":"2026-12-31","b":"","pr":"","w":"","u":"https://etnet.com.hk/www/tc/attraction/4950/"},
+ {"id":"zcx","c":"mu","p":3,"t":"周传雄跨年演唱会","s":"周传雄","city":"深圳","v":"深圳湾体育场","a":"2026-12-31","b":"2027-01-01","pr":"","w":"","u":"https://c.m.163.com/news/a/L6GL8J5V0525CKB5.html"},
+ {"id":"wje","c":"mu","p":3,"t":"王嘉尔演唱会","s":"王嘉尔","city":"深圳","v":"大运中心体育馆","a":"2027-01-30","b":"2027-01-31","pr":"","w":"","u":"https://sz.bendibao.com/news/2023320/917018.htm"},
+ {"id":"fh","c":"co","p":3,"t":"付航《快乐管理猿》福州加场（拼盘）","s":"付航 福州","city":"外地","v":"福州海峡文化中心","a":"2026-12-11","b":"","pr":"","w":"关注艺人，拼盘场，不是个人专场","u":"https://weibo.com/2/detail/comos:nkcnmwy5769148"},
+ {"id":"hkir","c":"sp","p":1,"t":"浪琴香港国际赛事 HKIR","s":"HKIR 沙田","city":"香港","v":"沙田马场","a":"2026-12-13","b":"","pr":"","w":"四场一级赛，嘉应高升出战短途","u":"https://www.scmp.com/sport/racing/article/3373248/ka-ying-rising-and-host-overseas-stars-headline-hong-kong-international-races-entries"},
+ {"id":"hkirc","c":"sp","p":3,"t":"HKIR 前夕嘉年华","s":"沙田嘉年华","city":"香港","v":"沙田马场公众席","a":"2026-12-12","b":"","pr":"HK$198","w":"偏亲子","u":"https://www.thestandard.com.hk/racecourse-entertainment/article/350004/Bouncy-castles-ponies-and-a-DJ-party-as-Sha-Tin-throws-a-family-carnival-before-HKIR"},
+ {"id":"wtt","c":"sp","p":2,"t":"WTT 乒乓球总决赛","s":"WTT 总决赛","city":"香港","v":"启德体艺馆","a":"2026-12-09","b":"2026-12-13","pr":"","w":"周末是半决赛和决赛","u":"https://thebeat.asia/hong-kong/the-list/whats-on/the-nutcracker-operation-santa-paws-wtt-finals-2026-more"},
+ {"id":"sco","c":"sp","p":3,"t":"斯诺克 苏格兰公开赛（看直播）","s":"斯诺克 苏格兰","city":"外地","v":"爱丁堡","a":"2026-12-14","b":"2026-12-20","pr":"","w":"","u":"https://snookerhq.com/2026/05/19/2026-27-snooker-season-calendar/"},
+ {"id":"hko","c":"sp","p":1,"t":"香港网球公开赛 ATP 250","s":"香港网球公开赛","city":"香港","v":"维多利亚公园网球场","a":"2027-01-04","b":"2027-01-10","pr":"","w":"资格赛 1/3 开始，决赛 1/10；Bublik、Musetti、Ruud、Berrettini、黄泽林","u":"https://tennistourcalendar.com/atp-hong-kong-open-schedule/"},
+ {"id":"mas","c":"sp","p":2,"t":"斯诺克大师赛 The Masters","s":"斯诺克大师赛","city":"外地","v":"伦敦 Alexandra Palace","a":"2027-01-10","b":"2027-01-17","pr":"","w":"三大赛之一，卫冕冠军 Kyren Wilson","u":"https://www.snooker.org/event/2560"},
+ {"id":"ao","c":"sp","p":2,"t":"澳大利亚网球公开赛","s":"澳网","city":"外地","v":"墨尔本公园","a":"2027-01-11","b":"2027-01-31","pr":"","w":"正赛 1/17 开始，值得专程飞一趟","u":"https://www.melbournepark.com.au/event/australian-open-2027/"},
+ {"id":"ger","c":"sp","p":3,"t":"斯诺克德国大师赛（看直播）","s":"斯诺克 德国","city":"外地","v":"柏林","a":"2027-01-25","b":"2027-01-31","pr":"","w":"","u":"https://snookerhq.com/2026/05/19/2026-27-snooker-season-calendar/"},
+ {"id":"wgp","c":"sp","p":1,"t":"斯诺克世界大奖赛 World Grand Prix（暂定）","s":"斯诺克 WGP","city":"香港","v":"启德体艺馆","a":"2027-02-16","b":"2027-02-21","pr":"","w":"世界排名前 32 位球员参赛；日期是 WST 暂定的","u":"https://snookerhq.com/2026/05/19/2026-27-snooker-season-calendar/"}
+],
+"artists":[
+ {"n":"付航","st":"巡演中","x":"《快乐管理猿》巡演正在进行，最近加演了福州（12/11）、佛山、合肥等场；湾区还没有新场次。9 月上海专场出过黄牛风波，开票时要尽早抢。","u":"https://weibo.com/2/detail/comos:nkcnmwy5769148"},
+ {"n":"李诞","st":"暂无公开行程","x":"没查到已公布的个人专场或湾区演出，有消息会第一时间放进来。","u":""},
+ {"n":"陈婧霏","st":"暂无新行程","x":"《红霞影剧院》巡演 2026 年春天已经结束（深圳站 3/8，在前海 BO LIVE），之后还没有公布新场次。","u":"https://www.df962388.com/yanchu/chenjingfei/"},
+ {"n":"陈昊宇","st":"暂无个唱计划","x":"10 月当了陈楚生贵阳演唱会的嘉宾，两人约好下次互当嘉宾；她自己的演唱会还没有官宣。2026 年和陈婧霏合唱了《萤火》。","u":"https://k.sina.cn/article_7879848925_1d5acf3dd06801rwxe.html"}
+],
+"unverified":[
+ "H&dM 展闭展日期：Dezeen 写 1/10，M+ 官网写常设。",
+ "香港故宫三个展的闭展日期、港芭《胡桃夹子》最后一场的日期都还没查到。",
+ "斯诺克世界大奖赛 2/16 到 2/21 是 WST 的暂定日期。",
+ "常沙娜展和 Lisiecki 独奏会的票价没查到。"
+]
+}
+</script>
+
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pd=s=>{if(!s)return null;const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const md=d=>(d.getMonth()+1)+'/'+d.getDate();
+const T=pd(D.updated),DAY=864e5;
+const CN={ex:'展览',mu:'演出',co:'喜剧/艺人',sp:'赛事'};
+const col=c=>`var(--${c})`;
+const star=p=>p===1?'★ ':p===2?'☆ ':'';
+const ev=D.events.map(e=>({...e,A:pd(e.a),B:pd(e.b)||pd(e.a)}));
+const tA=D.trip.length?pd(D.trip[0]):null,tB=D.trip.length?pd(D.trip[1]):null;
+
+document.getElementById('stamp').textContent=`更新：${D.updated} 凌晨 1 点（新加坡时间）· 共 ${ev.length} 项`;
+document.getElementById('picks').innerHTML=D.picks.map(p=>`<li>${p}</li>`).join('');
+
+/* next 7 days */
+const end7=new Date(T.getTime()+6*DAY);
+const wk=ev.filter(e=>!e.long&&e.A<=end7&&e.B>=T).sort((x,y)=>x.A-y.A||x.p-y.p);
+document.getElementById('wkTitle').textContent=`未来 7 天（${md(T)} 到 ${md(end7)}）`;
+document.getElementById('week').innerHTML=wk.map(e=>`<li><time>${md(e.A<T?T:e.A)}${e.B>e.A?' 起':''}</time><span><i class="dot" style="background:${col(e.c)}"></i>${star(e.p)}<a href="#r-${esc(e.id)}">${esc(e.s)}</a> · ${esc(e.city)}</span></li>`).join('')||'<li>暂无</li>';
+
+/* calendar */
+const months=[[2026,11],[2027,0],[2027,1]];
+let cur=0;
+const tabs=document.getElementById('tabs');
+tabs.innerHTML=months.map((m,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===0}">${m[0]}.${m[1]+1}</button>`).join('');
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=+b.dataset.i;[...tabs.children].forEach(x=>x.setAttribute('aria-pressed',x===b));drawCal()});
+function drawCal(){
+ const[y,m]=months[cur];
+ document.getElementById('calTitle').textContent=`${y} 年 ${m+1} 月`;
+ const first=new Date(y,m,1),off=(first.getDay()+6)%7,n=new Date(y,m+1,0).getDate();
+ const cells=Math.ceil((off+n)/7)*7;
+ let h=['一','二','三','四','五','六','日'].map(d=>`<div class="dow">${d}</div>`).join('');
+ for(let i=0;i<cells;i++){
+  const d=new Date(y,m,i-off+1),inM=d.getMonth()===m;
+  const trip=!!(tA&&d>=tA&&d<=tB),today=key(d)===key(T);
+  const list=ev.filter(e=>!e.long&&e.A<=d&&e.B>=d).sort((a,b)=>a.p-b.p);
+  h+=`<div class="day${inM?'':' off'}${trip?' trip':''}${today?' today':''}"><span class="n">${d.getDate()}</span>${today?'<span class="tag">今天</span>':''}${list.map(e=>`<a class="ev p${e.p}" href="#r-${esc(e.id)}" style="${e.p<3?`background:${col(e.c)}`:`color:${col(e.c)}`}" title="${esc(e.t)}">${star(e.p)}${esc(e.s)}</a>`).join('')}</div>`;
+ }
+ document.getElementById('cal').innerHTML=h;
+}
+drawCal();
+
+/* exhibition timeline */
+const X0=new Date(2026,11,1),X1=new Date(2027,4,15),span=X1-X0;
+const pct=d=>Math.max(0,Math.min(100,(d-X0)/span*100));
+const longs=ev.filter(e=>e.long&&e.B>=T).sort((a,b)=>(a.b?a.B:9e15)-(b.b?b.B:9e15));
+let tl='<div class="axis-pad"></div><div class="axis">'+[[2026,11],[2027,0],[2027,1],[2027,2],[2027,3],[2027,4]].map(([y,m])=>`<i style="left:${pct(new Date(y,m,1))}%">${m+1}月</i>`).join('')+'</div>';
+tl+=longs.map(e=>{
+ const L=pct(e.A),R=e.b?pct(e.B):100,left=Math.min(L,99);
+ const lbl=e.b?`${md(e.B)} 闭展`:'闭展日待查';
+ const lab=R>78?'':`<span>${lbl}</span>`;
+ return `<div class="lb">${star(e.p)}<a href="#r-${esc(e.id)}">${esc(e.s)}</a><small>${esc(e.v)}${R>78?' · '+lbl:''}</small></div><div class="tr"><div class="now" style="left:${pct(T)}%"></div><div class="bar${e.b?'':' open'}" style="left:${left}%;width:${Math.max(R-left,1)}%">${lab}</div></div>`;
+}).join('');
+document.getElementById('tl').innerHTML=tl;
+
+/* artists + sports */
+document.getElementById('artists').innerHTML=D.artists.map(a=>`<div class="card"><h3>${esc(a.n)}</h3><div class="st">${esc(a.st)}</div><p>${esc(a.x)}${a.u?` <a href="${esc(a.u)}">来源</a>`:''}</p></div>`).join('');
+const sp=ev.filter(e=>e.c==='sp'&&e.B>=T).sort((a,b)=>a.A-b.A);
+document.getElementById('sports').innerHTML=sp.map(e=>`<li><time>${md(e.A)}${e.b&&e.b!==e.a?' 到 '+md(e.B):''}</time>${star(e.p)}<a href="#r-${esc(e.id)}">${esc(e.s)}</a> · ${esc(e.v)}</li>`).join('');
+
+/* full list + filters */
+let fc='all',fy='all';
+const cats=[['all','全部'],['ex','展览'],['mu','演出'],['co','喜剧/艺人'],['sp','赛事']];
+const cities=['all',...new Set(ev.map(e=>e.city))];
+const fcat=document.getElementById('fcat'),fcity=document.getElementById('fcity');
+const paint=()=>{
+ fcat.innerHTML=cats.map(([k,n])=>`<button type="button" class="chipf" data-k="${k}" aria-pressed="${fc===k}">${n}</button>`).join('');
+ fcity.innerHTML=cities.map(k=>`<button type="button" class="chipf" data-k="${esc(k)}" aria-pressed="${fy===k}">${k==='all'?'全部地区':esc(k)}</button>`).join('');
+ const rows=ev.filter(e=>e.B>=T&&(fc==='all'||e.c===fc)&&(fy==='all'||e.city===fy)).sort((a,b)=>a.p-b.p||a.B-b.B);
+ document.getElementById('rows').innerHTML=rows.map(e=>{
+  const d=e.long?(e.b?`至 ${md(e.B)}`:`${md(e.A)} 起`):(e.b&&e.b!==e.a?`${md(e.A)} 到 ${md(e.B)}`:md(e.A));
+  return `<tr id="r-${esc(e.id)}"><td class="d" data-l="日期">${d}</td><td data-l="活动"><i class="dot" style="background:${col(e.c)}"></i><span class="pr">${star(e.p)}</span>${esc(e.t)}${e.w?`<span class="why">${esc(e.w)}</span>`:''}</td><td data-l="地点">${esc(e.city)} · ${esc(e.v)}</td><td data-l="票价">${esc(e.pr)||'—'}</td><td data-l="来源"><a href="${esc(e.u)}">链接</a></td></tr>`}).join('');
+ document.getElementById('count').textContent=`显示 ${rows.length} 项；已结束的不显示；按优先级和结束日期排序。`;
+};
+fcat.addEventListener('click',e=>{const b=e.target.closest('button');if(b){fc=b.dataset.k;paint()}});
+fcity.addEventListener('click',e=>{const b=e.target.closest('button');if(b){fy=b.dataset.k;paint()}});
+paint();
+document.getElementById('unv').innerHTML=D.unverified.map(u=>`<li>${esc(u)}</li>`).join('');
+}
+</script>
+</body>
+</html>
