@@ -153,6 +153,19 @@ a{color:inherit}
 </section>
 
 <style>
+.reads{margin:0;padding:0;list-style:none}
+.reads li{padding:8px 0;border-top:1px solid var(--line);font-size:15px;display:flex;gap:12px}
+.reads time{white-space:nowrap;color:var(--mute);font-variant-numeric:tabular-nums;min-width:5.5em}
+</style>
+<section class="band" id="readsBand" hidden style="border-top:1px solid var(--line)">
+ <div class="wrap">
+  <h2>文化纵横 新文章</h2>
+  <ul class="reads" id="reads"></ul>
+  <p class="note">来源：《文化纵横》官方网易号，已去掉推广内容。</p>
+ </div>
+</section>
+
+<style>
 .filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 table{width:100%;border-collapse:collapse;font-size:15px}
 th{text-align:left;font-size:13px;color:var(--mute);font-weight:500;border-bottom:2px solid var(--ink);padding:6px 8px}
@@ -998,6 +1011,33 @@ footer ul{margin:6px 0 0;padding-left:1.2em}
   "M+ 戏院冬季档各节目的具体场次、票价和开票日期；「香港新浪潮及其后」放映哪些片目未列。",
   "恒基 50 周年展的开幕日期没查到，日历上用报道日期 11/17 代替；中文展名按英文直译。",
   "七人榄球和 IU 演唱会的票价、开票时间都未公布。"
+ ],
+ "reads": [
+  {
+   "d": "2026-11-27",
+   "t": "“我们生活的时代是一个大屠杀的时代”",
+   "u": "https://www.163.com/dy/article/LCNVTU6I052100BV.html"
+  },
+  {
+   "d": "2026-11-19",
+   "t": "纪念福柯100周年诞辰｜疯癫曾经属于所有人，后来却成了精神疾病",
+   "u": "https://www.163.com/dy/article/LC459J5J052100BV.html"
+  },
+  {
+   "d": "2026-11-19",
+   "t": "“中国人的勤劳举世闻名, 但勤劳与懒惰的二分法, 却始终由意识形态支配”",
+   "u": "https://www.163.com/dy/article/LC44V82C052100BV.html"
+  },
+  {
+   "d": "2026-11-19",
+   "t": "看似强大的 AI，也逃不过那条商业铁律",
+   "u": "https://www.163.com/dy/article/LC44CFR1052100BV.html"
+  },
+  {
+   "d": "2026-11-06",
+   "t": "被未来抛弃的法国年轻人，为何主动求战？",
+   "u": "https://www.163.com/dy/article/LB2EQQ47052100BV.html"
+  }
  ]
 }
 </script>
@@ -1082,6 +1122,7 @@ const paint=()=>{
 fcat.addEventListener('click',e=>{const b=e.target.closest('button');if(b){fc=b.dataset.k;paint()}});
 fcity.addEventListener('click',e=>{const b=e.target.closest('button');if(b){fy=b.dataset.k;paint()}});
 paint();
+if(D.reads&&D.reads.length){document.getElementById('readsBand').hidden=false;document.getElementById('reads').innerHTML=D.reads.map(r=>`<li><time>${esc(r.d)}</time><a href="${esc(r.u)}">${esc(r.t)}</a></li>`).join('')}
 document.getElementById('unv').innerHTML=D.unverified.map(u=>`<li>${esc(u)}</li>`).join('');
 }
 </script>
